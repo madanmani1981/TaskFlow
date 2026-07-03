@@ -93,7 +93,10 @@ export default function Dashboard() {
       <section className="dashboard-header">
         <div>
           <p className="eyebrow">Dashboard</p>
-          <h1>Daily Task Control</h1>
+          <h1>Welcome, {auth.user.firstName}</h1>
+          <p className="dashboard-subtitle">
+            {auth.user.username} · {auth.user.email}
+          </p>
         </div>
         <div className="stats-grid" aria-label="Task summary">
           <StatsCard label="Total Tasks" value={summary.total} tone="total" />

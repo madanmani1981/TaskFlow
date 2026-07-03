@@ -31,4 +31,4 @@ SQLite stores users, auth sessions, and tasks. Task titles are unique per user i
 
 ## Authentication
 
-Authentication is intentionally simple. A user logs in with email and password, the server creates a random session token, and protected requests send that token in the `Authorization` header.
+Authentication includes registration, login, forgot password, reset password, profile lookup, protected routes, and logout. Passwords are hashed with Node's `crypto.scryptSync`. Login returns a signed JWT-style bearer token, and protected requests send that token in the `Authorization` header.

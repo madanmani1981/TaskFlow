@@ -1,6 +1,6 @@
 # TaskFlow
 
-TaskFlow is a learning-focused task management application built with a real-world client/server structure. It is intentionally simple enough to understand quickly, but it includes meaningful business rules, validation, authentication, and deployment configuration.
+TaskFlow is a learning-focused task management application built with a real-world client/server structure. It includes complete authentication, task management, validation, and deployment configuration.
 
 ## Tech Stack
 
@@ -83,7 +83,7 @@ The database creates one user from environment variables when it starts for the 
 - Email: `DEFAULT_USER_EMAIL`
 - Password: `DEFAULT_USER_PASSWORD`
 
-Authentication is intentionally simple and session-token based for learning purposes. It does not use external auth libraries.
+Authentication uses a signed JWT-style bearer token and hashed passwords. Forgot-password flow generates a local development reset token instead of sending email.
 
 ## API Documentation
 
@@ -91,14 +91,32 @@ All task APIs require an `Authorization: Bearer <token>` header. Get a token fro
 
 ### Auth
 
+#### POST `/auth/register`
+
+Request:
+
+```json
+{
+  "firstName": "TaskFlow",
+  "lastName": "User",
+  "email": "user@example.com",
+  "username": "taskflowuser",
+  "phone": "9999999999",
+  "password": "Password123",
+  "confirmPassword": "Password123",
+  "acceptedTerms": true
+}
+```
+
 #### POST `/auth/login`
 
 Request:
 
 ```json
 {
-  "email": "user@example.com",
-  "password": "Password123"
+  "loginId": "user@example.com",
+  "password": "Password123",
+  "rememberMe": true
 }
 ```
 
@@ -125,6 +143,34 @@ Response `200`:
   "message": "Logout successful"
 }
 ```
+
+#### POST `/auth/forgot-password`
+
+Request:
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+For local development, the response includes a reset token.
+
+#### POST `/auth/reset-password`
+
+Request:
+
+```json
+{
+  "token": "reset-token",
+  "password": "NewPassword123",
+  "confirmPassword": "NewPassword123"
+}
+```
+
+#### GET `/auth/me`
+
+Returns the authenticated user's profile.
 
 ### Tasks
 
@@ -207,6 +253,8 @@ Deletes a task.
    - `NODE_ENV=production`
    - `CLIENT_ORIGIN=https://your-vercel-app.vercel.app`
    - `DB_FILE=./database/taskflow.sqlite`
+   - `JWT_SECRET=replace-with-a-long-random-secret`
+   - `JWT_EXPIRES_IN=2h`
 
 Render disks are recommended if you want SQLite data to persist after redeploys.
 

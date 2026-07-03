@@ -16,6 +16,9 @@ export async function apiRequest(path, options = {}) {
     const error = new Error(data.message || 'Request failed');
     error.status = response.status;
     error.details = data.details || [];
+    if (response.status === 401) {
+      window.dispatchEvent(new CustomEvent('taskflow:session-expired'));
+    }
     throw error;
   }
 

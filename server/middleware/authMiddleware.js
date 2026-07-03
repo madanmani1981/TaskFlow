@@ -1,5 +1,6 @@
-import { findUserBySessionToken } from '../models/userModel.js';
+import { findUserById } from '../models/userModel.js';
 import { HttpError } from '../utils/httpError.js';
+import { verifyJwt } from '../utils/token.js';
 
 export async function requireAuth(req, res, next) {
   try {
@@ -10,12 +11,24 @@ export async function requireAuth(req, res, next) {
       throw new HttpError(401, 'Authentication token is required');
     }
 
-    const user = await findUserBySessionToken(token);
+    const payload = verifyJwt(token);
+
+    if (!payload?.sub) {
+      throw new HttpError(401, 'Invalid or expired authentication token');
+    }
+
+    const user = await findUserById(payload.sub);
     if (!user) {
       throw new HttpError(401, 'Invalid or expired authentication token');
     }
 
-    req.user = user;
+    req.user = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      username: user.username,
+      email: user.email
+    };
     req.token = token;
     next();
   } catch (error) {
